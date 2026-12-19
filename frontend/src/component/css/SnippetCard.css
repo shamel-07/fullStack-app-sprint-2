@@ -1,0 +1,106 @@
+.card {
+    background: #141821;
+    border: 1px solid #262e3d;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    border-color: #4f8cff;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.card-top h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    color: #f3f6fb;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(79, 140, 255, 0.16);
+    color: #8ab4ff;
+    border: 1px solid rgba(79, 140, 255, 0.35);
+}
+
+.pin {
+    background: transparent;
+    color: #9aa6bd;
+    border: 1px solid #2c3547;
+    border-radius: 8px;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+.pin.active {
+    background: rgba(250, 204, 21, 0.16);
+    color: #fde047;
+    border-color: rgba(250, 204, 21, 0.45);
+}
+
+.code-box {
+    margin: 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: #0b0e14;
+    border: 1px solid #1f2633;
+    color: #d6e4ff;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tag {
+    font-size: 0.75rem;
+    color: #9aa6bd;
+    background: #1c2230;
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.actions button {
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #2c3547;
+    background: #1b2230;
+    color: #e6edf7;
+    cursor: pointer;
+}
+
+.actions button:hover {
+    background: #252f42;
+}
+
+.actions .danger:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #fca5a5;
+}
