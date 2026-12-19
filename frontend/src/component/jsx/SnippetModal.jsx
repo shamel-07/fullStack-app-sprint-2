@@ -1,14 +1,15 @@
-import { useEffect, useState } from "react"
-import "../css/SnippetModel.css"
+import { useEffect, useState } from "react";
+import "../css/SnippetModel.css";
 
 const emptyForm = {
     title: "",
     language: "JavaScript",
+    collectionId: "",
     code: "",
     tagsText: "",
 };
 
-function SnippetModal({ isOpen, initialData, onClose, onSave }) {
+function SnippetModal({ isOpen, initialData, collections = [], onClose, onSave }) {
     const [form, setForm] = useState(emptyForm);
 
     useEffect(() => {
@@ -16,26 +17,28 @@ function SnippetModal({ isOpen, initialData, onClose, onSave }) {
             setForm({
                 title: initialData.title || "",
                 language: initialData.language || "JavaScript",
+                collectionId: initialData.collectionId ? String(initialData.collectionId) : "",
                 code: initialData.code || "",
                 tagsText: (initialData.tags || []).join(", "),
             });
         } else {
-            setForm(emptyForm)
+            setForm(emptyForm);
         }
-    }, [initialData, isOpen])
+    }, [initialData, isOpen]);
 
-    if (!isOpen) return null
+    if (!isOpen) return null;
 
     const handleSubmit = (e) => {
-        e.preventDefault()
+        e.preventDefault();
         const tags = form.tagsText
             .split(",")
             .map((t) => t.trim())
-            .filter(Boolean)
+            .filter(Boolean);
 
         onSave({
             title: form.title,
             language: form.language,
+            collectionId: form.collectionId ? Number(form.collectionId) : null,
             code: form.code,
             tags,
         });
@@ -65,6 +68,18 @@ function SnippetModal({ isOpen, initialData, onClose, onSave }) {
                         <option value="Prompt">Prompt</option>
                     </select>
 
+                    <select
+                        value={form.collectionId}
+                        onChange={(e) => setForm({ ...form, collectionId: e.target.value })}
+                    >
+                        <option value="">No Collection</option>
+                        {collections.map((col) => (
+                            <option key={col.id} value={col.id}>
+                                {col.name}
+                            </option>
+                        ))}
+                    </select>
+
                     <input
                         type="text"
                         placeholder="Tags (e.g. react, hooks, api)"
@@ -73,6 +88,8 @@ function SnippetModal({ isOpen, initialData, onClose, onSave }) {
                     />
 
                     <textarea
+                        rows="6"
+                        spellCheck={false}
                         placeholder="Paste code or prompt here..."
                         value={form.code}
                         onChange={(e) => setForm({ ...form, code: e.target.value })}
@@ -80,8 +97,12 @@ function SnippetModal({ isOpen, initialData, onClose, onSave }) {
                     />
 
                     <div className="modal-actions">
-                        <button type="button" onClick={onClose}>Cancel</button>
-                        <button type="submit" className="primary">Save</button>
+                        <button type="button" onClick={onClose}>
+                            Cancel
+                        </button>
+                        <button type="submit" className="primary">
+                            Save
+                        </button>
                     </div>
                 </form>
             </div>
@@ -89,4 +110,4 @@ function SnippetModal({ isOpen, initialData, onClose, onSave }) {
     );
 }
 
-export default SnippetModal
+export default SnippetModal;

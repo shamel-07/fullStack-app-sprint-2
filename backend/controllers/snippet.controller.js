@@ -1,15 +1,25 @@
-import { Snippet } from "../models/index.js";
+import { Snippet, Collection } from "../models/index.js";
 
 export const getAllSnippets = async (req, res) => {
     try {
-        const { language, search } = req.query;
+        const { language, search, collectionId } = req.query;
         const where = {};
 
         if (language && language !== "All") {
             where.language = language;
         }
+        if (collectionId && collectionId !== "All") {
+            where.collectionId = collectionId;
+        }
 
-        let snippets = await Snippet.findAll({ where });
+        let snippets = await Snippet.findAll({
+            where,
+            include: [{ model: Collection, as: "collection", attributes: ["id", "name", "color"] }],
+            order: [
+                ["isPinned", "DESC"],
+                ["updatedAt", "DESC"],
+            ],
+        });
 
         if (search) {
             const q = search.toLowerCase();

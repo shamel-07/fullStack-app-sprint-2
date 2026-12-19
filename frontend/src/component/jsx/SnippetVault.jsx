@@ -1,61 +1,93 @@
-import { useEffect, useState } from "react"
-import axios from "axios"
-import SnippetCard from "./SnippetCard"
-import SnippetModal from "./SnippetModal"
-import "../css/SnippetVault.css"
+import { useEffect, useState } from "react";
+import axios from "axios";
+import SnippetCard from "./SnippetCard";
+import SnippetModal from "./SnippetModal";
+import "../css/SnippetVault.css";
 
 const API_URL = "http://localhost:3000/api/snippets";
-const LANGUAGES = ["All", "JavaScript", "CSS", "MySQL", "Prompt"]
+const COLLECTIONS_URL = "http://localhost:3000/api/collections";
+const LANGUAGES = ["All", "JavaScript", "CSS", "MySQL", "Prompt"];
 
 function SnippetVault() {
-    const [snippets, setSnippets] = useState([])
-    const [language, setLanguage] = useState("All")
+    const [snippets, setSnippets] = useState([]);
+    const [collections, setCollections] = useState([]);
+    const [language, setLanguage] = useState("All");
+    const [collectionId, setCollectionId] = useState("All");
+    const [newCollectionName, setNewCollectionName] = useState("");
     const [search, setSearch] = useState("");
-    const [isLoading, setIsLoading] = useState(false)
-    const [modalOpen, setModalOpen] = useState(false)
-    const [editingSnippet, setEditingSnippet] = useState(null)
+    const [isLoading, setIsLoading] = useState(false);
+    const [modalOpen, setModalOpen] = useState(false);
+    const [editingSnippet, setEditingSnippet] = useState(null);
+
+    const fetchCollections = async () => {
+        try {
+            const response = await axios.get(COLLECTIONS_URL);
+            setCollections(response.data);
+        } catch (error) {
+            console.log(error, "error from fetching collections");
+        }
+    };
 
     const fetchData = async () => {
         try {
-            setIsLoading(true)
-            const params = {}
-            if (language !== "All") params.language = language
-            if (search.trim()) params.search = search.trim()
+            setIsLoading(true);
+            const params = {};
+            if (language !== "All") params.language = language;
+            if (collectionId !== "All") params.collectionId = collectionId;
+            if (search.trim()) params.search = search.trim();
 
-            const response = await axios.get(API_URL, { params })
-            setSnippets(response.data)
+            const response = await axios.get(API_URL, { params });
+            setSnippets(response.data);
         } catch (error) {
-            console.log(error, "error from fetching data")
+            console.log(error, "error from fetching data");
         } finally {
-            setIsLoading(false)
+            setIsLoading(false);
         }
     };
 
     useEffect(() => {
-        fetchData();
-    }, [language, search])
+        fetchCollections();
+    }, []);
 
-    const handleSave = async (load) => {
+    useEffect(() => {
+        fetchData();
+    }, [language, collectionId, search]);
+
+    const handleCreateCollection = async (e) => {
+        e.preventDefault();
+        if (!newCollectionName.trim()) return;
+        try {
+            await axios.post(COLLECTIONS_URL, { name: newCollectionName.trim() });
+            setNewCollectionName("");
+            fetchCollections();
+        } catch (error) {
+            console.log(error, "error from creating collection");
+        }
+    };
+
+    const handleSave = async (payload) => {
         try {
             if (editingSnippet) {
-                await axios.put(`${API_URL}/${editingSnippet.id}`, load)
+                await axios.put(`${API_URL}/${editingSnippet.id}`, payload);
             } else {
-                await axios.post(API_URL, load)
+                await axios.post(API_URL, payload);
             }
-            setModalOpen(false)
-            setEditingSnippet(null)
-            fetchData()
+            setModalOpen(false);
+            setEditingSnippet(null);
+            fetchData();
+            fetchCollections();
         } catch (error) {
-            console.log(error, "error from saving snippet")
+            console.log(error, "error from saving snippet");
         }
-    }
+    };
 
     const handleDelete = async (id) => {
         try {
-            await axios.delete(`${API_URL}/${id}`)
-            fetchData()
+            await axios.delete(`${API_URL}/${id}`);
+            fetchData();
+            fetchCollections();
         } catch (error) {
-            console.log(error, "error from deleting snippet")
+            console.log(error, "error from deleting snippet");
         }
     };
 
@@ -66,7 +98,7 @@ function SnippetVault() {
             });
             fetchData();
         } catch (error) {
-            console.log(error, "error from toggling pin")
+            console.log(error, "error from toggling pin");
         }
     };
 
@@ -84,8 +116,8 @@ function SnippetVault() {
                     <button
                         className="add-btn"
                         onClick={() => {
-                            setEditingSnippet(null)
-                            setModalOpen(true)
+                            setEditingSnippet(null);
+                            setModalOpen(true);
                         }}
                     >
                         + Add Snippet
@@ -105,6 +137,30 @@ function SnippetVault() {
                 ))}
             </div>
 
+            <div className="collections-bar">
+                <select
+                    value={collectionId}
+                    onChange={(e) => setCollectionId(e.target.value)}
+                >
+                    <option value="All">All Collections</option>
+                    {collections.map((col) => (
+                        <option key={col.id} value={col.id}>
+                            {col.name} ({col.snippets?.length ?? 0})
+                        </option>
+                    ))}
+                </select>
+
+                <form onSubmit={handleCreateCollection} className="collection-form">
+                    <input
+                        type="text"
+                        placeholder="New collection..."
+                        value={newCollectionName}
+                        onChange={(e) => setNewCollectionName(e.target.value)}
+                    />
+                    <button type="submit">+ Collection</button>
+                </form>
+            </div>
+
             {isLoading ? (
                 <div>Loading...</div>
             ) : snippets.length === 0 ? (
@@ -116,8 +172,8 @@ function SnippetVault() {
                             key={snippet.id}
                             snippet={snippet}
                             onEdit={(item) => {
-                                setEditingSnippet(item)
-                                setModalOpen(true)
+                                setEditingSnippet(item);
+                                setModalOpen(true);
                             }}
                             onDelete={handleDelete}
                             onTogglePin={handleTogglePin}
@@ -129,9 +185,10 @@ function SnippetVault() {
             <SnippetModal
                 isOpen={modalOpen}
                 initialData={editingSnippet}
+                collections={collections}
                 onClose={() => {
-                    setModalOpen(false)
-                    setEditingSnippet(null)
+                    setModalOpen(false);
+                    setEditingSnippet(null);
                 }}
                 onSave={handleSave}
             />

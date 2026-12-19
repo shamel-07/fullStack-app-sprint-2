@@ -80,3 +80,34 @@ body {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 16px;
 }
+
+.collections-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.collections-bar select,
+.collection-form input {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #2b3548;
+    background: #141821;
+    color: #f3f6fb;
+}
+
+.collection-form {
+    display: flex;
+    gap: 8px;
+}
+
+.collection-form button {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #2c3547;
+    background: #1b2230;
+    color: #e6edf7;
+    cursor: pointer;
+}

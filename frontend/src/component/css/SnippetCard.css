@@ -104,3 +104,14 @@
     border-color: #ef4444;
     color: #fca5a5;
 }
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.collection-badge {
+    background: rgba(148, 163, 184, 0.14);
+    color: #e2e8f0;
+}
