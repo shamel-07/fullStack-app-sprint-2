@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import SnippetCard from "./SnippetCard";
 import SnippetModal from "./SnippetModal";
 import "../css/SnippetVault.css";
+import api from "../../Api";
 
-const API_URL = "http://localhost:3000/api/snippets";
-const COLLECTIONS_URL = "http://localhost:3000/api/collections";
+const API_URL = "/api/snippets";
+const COLLECTIONS_URL = "/api/collections";
 const LANGUAGES = ["All", "JavaScript", "CSS", "MySQL", "Prompt"];
 
 function SnippetVault() {
@@ -21,7 +21,7 @@ function SnippetVault() {
 
     const fetchCollections = async () => {
         try {
-            const response = await axios.get(COLLECTIONS_URL);
+            const response = await api.get(COLLECTIONS_URL);
             setCollections(response.data);
         } catch (error) {
             console.log(error, "error from fetching collections");
@@ -36,7 +36,7 @@ function SnippetVault() {
             if (collectionId !== "All") params.collectionId = collectionId;
             if (search.trim()) params.search = search.trim();
 
-            const response = await axios.get(API_URL, { params });
+            const response = await api.get(API_URL, { params });
             setSnippets(response.data);
         } catch (error) {
             console.log(error, "error from fetching data");
@@ -44,6 +44,15 @@ function SnippetVault() {
             setIsLoading(false);
         }
     };
+
+    const getProfile = async () => {
+        try {
+            const res = await api.get("/api/auth/profile")
+            return res.data
+        } catch (error) {
+            console.log("something went wrong:", error.message)
+        }
+    }
 
     useEffect(() => {
         fetchCollections();
@@ -53,11 +62,15 @@ function SnippetVault() {
         fetchData();
     }, [language, collectionId, search]);
 
+    useEffect(() => {
+        getProfile();
+    }, []);
+
     const handleCreateCollection = async (e) => {
         e.preventDefault();
         if (!newCollectionName.trim()) return;
         try {
-            await axios.post(COLLECTIONS_URL, { name: newCollectionName.trim() });
+            await api.post(COLLECTIONS_URL, { name: newCollectionName.trim() });
             setNewCollectionName("");
             fetchCollections();
         } catch (error) {
@@ -68,9 +81,9 @@ function SnippetVault() {
     const handleSave = async (payload) => {
         try {
             if (editingSnippet) {
-                await axios.put(`${API_URL}/${editingSnippet.id}`, payload);
+                await api.put(`${API_URL}/${editingSnippet.id}`, payload);
             } else {
-                await axios.post(API_URL, payload);
+                await api.post(API_URL, payload);
             }
             setModalOpen(false);
             setEditingSnippet(null);
@@ -83,7 +96,7 @@ function SnippetVault() {
 
     const handleDelete = async (id) => {
         try {
-            await axios.delete(`${API_URL}/${id}`);
+            await api.delete(`${API_URL}/${id}`);
             fetchData();
             fetchCollections();
         } catch (error) {
@@ -93,7 +106,7 @@ function SnippetVault() {
 
     const handleTogglePin = async (snippet) => {
         try {
-            await axios.put(`${API_URL}/${snippet.id}`, {
+            await api.put(`${API_URL}/${snippet.id}`, {
                 isPinned: !snippet.isPinned,
             });
             fetchData();

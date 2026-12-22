@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import "../css/SnippetModel.css";
+import { useEffect, useState } from "react"
+import "../css/SnippetModel.css"
 
 const emptyForm = {
     title: "",
@@ -7,7 +7,7 @@ const emptyForm = {
     collectionId: "",
     code: "",
     tagsText: "",
-};
+}
 
 function SnippetModal({ isOpen, initialData, collections = [], onClose, onSave }) {
     const [form, setForm] = useState(emptyForm);
@@ -88,7 +88,6 @@ function SnippetModal({ isOpen, initialData, collections = [], onClose, onSave }
                     />
 
                     <textarea
-                        rows="6"
                         spellCheck={false}
                         placeholder="Paste code or prompt here..."
                         value={form.code}
