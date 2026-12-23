@@ -3,6 +3,7 @@ import SnippetCard from "./SnippetCard";
 import SnippetModal from "./SnippetModal";
 import "../css/SnippetVault.css";
 import api from "../../Api";
+import { useNavigate } from "react-router-dom";
 
 const API_URL = "/api/snippets";
 const COLLECTIONS_URL = "/api/collections";
@@ -18,6 +19,7 @@ function SnippetVault() {
     const [isLoading, setIsLoading] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingSnippet, setEditingSnippet] = useState(null);
+    const navigate = useNavigate()
 
     const fetchCollections = async () => {
         try {
@@ -115,6 +117,10 @@ function SnippetVault() {
         }
     };
 
+    const handleLogout = () => {
+        localStorage.removeItem("token")
+        navigate("/")
+    }
     return (
         <div className="page">
             <header className="topbar">
@@ -135,6 +141,7 @@ function SnippetVault() {
                     >
                         + Add Snippet
                     </button>
+                    <button className="logout-btn" onClick={handleLogout}>Logout</button>
                 </div>
             </header>
 

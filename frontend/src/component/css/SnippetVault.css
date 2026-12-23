@@ -111,3 +111,18 @@ body {
     color: #e6edf7;
     cursor: pointer;
 }
+
+.logout-btn {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgb(23, 22, 47);
+    background-color: #172033;
+    color: #e6edf7;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #fca5a5;
+}

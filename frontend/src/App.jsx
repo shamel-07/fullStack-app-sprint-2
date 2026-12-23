@@ -6,8 +6,8 @@ import ProtectedRoute from "./component/jsx/ProtectedRoute"
 function App() {
   return (
       <Routes>
-        <Route path="/login" element={<SnippetLogin />} />
-        <Route path="/" element={
+        <Route path="/" element={<SnippetLogin />} />
+        <Route path="/h" element={
             <ProtectedRoute>
               <SnippetVault />
             </ProtectedRoute>

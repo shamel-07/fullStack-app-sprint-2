@@ -14,10 +14,10 @@ api.interceptors.response.use(
         if (
             error.response &&
             error.response.status === 401 &&
-            window.location.pathname !== "/login"
+            window.location.pathname !== "/"
         ) {
             localStorage.removeItem("token");
-            window.location.href = "/login";
+            window.location.href = "/";
         }
         return Promise.reject(error);
     }
